@@ -2,6 +2,7 @@ import { HttpMethod } from "../models/extrnalService";
 import ModelService, { ObjectModel } from "./modelService";
 export class ParamModel{
     index:number;
+    name:string;
     type:'session'|'input'|'odata'|'event'|'eventKey';
     isRequired:boolean;
     classType:any=null;
@@ -10,6 +11,7 @@ export class ParamModel{
     public constructor(
         fields?: { 
           index?: number
+          name?:string
           type?:'session'|'input'|'odata'|'event'|'eventKey'
           isRequired?: boolean
           classType?:any
@@ -47,6 +49,7 @@ export class FunctionOption
 export class FunctionModel{
     name:string='';
     option:FunctionOption;
+    paramNames:string[]=[];
     params:Map<number,ParamModel>=new Map<number,ParamModel>();
     public constructor(fields?: { 
         name?: string,  
@@ -63,11 +66,16 @@ export class FunctionModel{
         else
         {
             let tmp=this.params.get(param.index);
+            tmp.name??=param.name ;
             tmp.basicType??=param.basicType ;
             tmp.classType??=param.classType ;
             tmp.isArray??=param.isArray ;
             tmp.isRequired??=param.isRequired ;
         }
+    }
+    setParamNames(names:string[]=[])
+    {
+        this.paramNames=names;
     }
     setOption( option:FunctionOption)
     {
@@ -87,6 +95,11 @@ export default class Container{
     {
         if(!this.functions[functionName])this.functions[functionName]=new FunctionModel({name:functionName});
         (this.functions[functionName] as FunctionModel).addParamData( param); 
+    }
+    setParamNames(functionName:string,names:string[]=[] )
+    {
+        if(!this.functions[functionName])this.functions[functionName]=new FunctionModel({name:functionName});
+        (this.functions[functionName] as FunctionModel).setParamNames(names);
     }
 }
 

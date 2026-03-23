@@ -1,8 +1,10 @@
-﻿const assert = require('node:assert/strict');
+﻿require('reflect-metadata');
+const assert = require('node:assert/strict');
 
 const ApplicationContextModule = require('../dist/src/applicationContext');
 const ApplicationContext = ApplicationContextModule.default;
 const { setAppContext } = ApplicationContextModule;
+const Core = require('../dist');
 const Router = require('../dist/src/router/router').default;
 const InternalService = require('../dist/src/models/internalService').default;
 const ExternalServiceModule = require('../dist/src/models/extrnalService');
@@ -11,6 +13,8 @@ const { HttpMethod } = ExternalServiceModule;
 const MessageModel = require('../dist/src/models/messageModel').default;
 const ArgModel = require('../dist/src/models/argModel').default;
 const ConfigModel = require('../dist/src/models/configModel').default;
+const OriInjectable = Core.OriInjectable;
+const OriService = Core.OriService;
 
 function createContext(defaultMethod = HttpMethod.None) {
   const context = new ApplicationContext();
@@ -142,12 +146,40 @@ async function testDuplicateExternalServiceProtection() {
   }, /Duplicated Service/);
 }
 
+async function testDecoratorMetadataSupportsDefaultParameters() {
+  createContext();
+
+  class DecoratedService {
+    constructor() {
+      this.name = 'decorators';
+    }
+
+    async greet(name = 'guest') {
+      return `hello ${name}`;
+    }
+  }
+
+  Reflect.defineMetadata('design:paramtypes', [String], DecoratedService.prototype, 'greet');
+  OriService({ isInternal: true })(
+    DecoratedService.prototype,
+    'greet',
+    Object.getOwnPropertyDescriptor(DecoratedService.prototype, 'greet')
+  );
+  OriInjectable({ domain: 'decorators' })(DecoratedService);
+
+  Router.setInstance(new DecoratedService());
+
+  const response = await Router.runInternal('decorators', 'greet', new MessageModel({ data: {} }));
+  assert.equal(response.response.data, 'hello guest');
+}
+
 async function run() {
   const tests = [
     ['Router facade keeps route registry and binding behavior intact', testRouterFacade],
     ['External dispatch resolves route params through the extracted matcher and resolver', testExternalDispatch],
     ['ApplicationContext isolates route state between runs', testApplicationContextIsolation],
     ['Route registry still blocks duplicated external services with the same method', testDuplicateExternalServiceProtection],
+    ['Decorator metadata supports default parameters without toString parsing', testDecoratorMetadataSupportsDefaultParameters],
   ];
 
   for (const [name, fn] of tests) {

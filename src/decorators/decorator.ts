@@ -5,16 +5,68 @@ import Router from "../router/router";
 import Container, { FunctionModel, FunctionOption, ModelContainer, ModelProps, ParamModel } from "./container"; 
 import ModelService from "./modelService"; 
 import 'reflect-metadata'
+import * as fs from "fs";
+import * as path from "path";
+import ts from "typescript";
 
+function getDecoratorSourcePath()
+{
+    let stack=(new Error().stack??'').split('\n');
+    for(let line of stack)
+    {
+        let fileMatch=line.match(/\((.*):\d+:\d+\)/)??line.match(/at (.*):\d+:\d+/);
+        if(!fileMatch)continue;
+        let filePath=fileMatch[1];
+        if(!filePath || filePath.indexOf(__filename)>-1)continue;
+        if(fs.existsSync(filePath))
+        {
+            return filePath;
+        }
+    }
+    return null;
+}
 
-var STRIP_COMMENTS = /((\/\/.*$)|(\/\*[\s\S]*?\*\/))/mg;
-var ARGUMENT_NAMES = /([^\s,]+)/g;
-function getParamNames(func) {
-  var fnStr = func.toString().replace(STRIP_COMMENTS, '');
-  var result = fnStr.slice(fnStr.indexOf('(')+1, fnStr.indexOf(')')).match(ARGUMENT_NAMES);
-  if(result === null)
-     result = [];
-  return result;
+function getPropertyName(name:any)
+{
+    if(!name)return null;
+    if(ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNumericLiteral(name))
+    {
+        return name.text;
+    }
+    return null;
+}
+
+function resolveMethodParamNames(className:string,methodName:string)
+{
+    let filePath=getDecoratorSourcePath();
+    if(!filePath)return [];
+    let sourceText=fs.readFileSync(filePath,'utf8');
+    let scriptKind=path.extname(filePath).toLowerCase()=='.js'?ts.ScriptKind.JS:ts.ScriptKind.TS;
+    let sourceFile=ts.createSourceFile(path.basename(filePath),sourceText,ts.ScriptTarget.Latest,true,scriptKind);
+    let params:string[]=[];
+
+    let visit=(node:ts.Node)=>{
+        if(params.length)return;
+        if(ts.isClassDeclaration(node) && node.name?.text==className)
+        {
+            for(let member of node.members)
+            {
+                if(!ts.isMethodDeclaration(member))continue;
+                if(getPropertyName(member.name)!=methodName)continue;
+                params=member.parameters.map((param,index)=>{
+                    if(ts.isIdentifier(param.name))
+                    {
+                        return param.name.text;
+                    }
+                    return `arg${index}`;
+                });
+                return;
+            }
+        }
+        ts.forEachChild(node,visit);
+    }
+    visit(sourceFile);
+    return params;
 }
 
 
@@ -59,20 +111,23 @@ export function DataInput(fields?: {
         var a={} 
         container.addParamData(propertyKey,new ParamModel({
             index:parameterIndex,
+            name:fields?.service,
             type:'input',
             isRequired:fields?.isRequired,
             classType:fields?.classType,
             basicType:fields?.basicType,
-            isArray:fields?.basicType,
+            isArray:fields?.isArray,
         }))
     }
 
 }
 function addService(target: any, propertyKey: string, descriptor: PropertyDescriptor,fields:any)
 {
+    container.setParamNames(propertyKey,resolveMethodParamNames(target.constructor.name,propertyKey));
     const paramTypes = Reflect.getMetadata('design:paramtypes', target, propertyKey)
     if(paramTypes)
     {
+        let paramNames=(container.functions[propertyKey] as FunctionModel)?.paramNames??[];
         var s = paramTypes.map(a => a) ;    
         for(let index=0;index< s.length;index++)
         { 
@@ -94,6 +149,7 @@ function addService(target: any, propertyKey: string, descriptor: PropertyDescri
             
             container.addParamData(propertyKey,new ParamModel({
                 index:index,
+                name:paramNames[index],
                 type:'input',
                 //isRequired:fields?.isRequired,
                 classType:manualType,
@@ -168,27 +224,18 @@ export default function OriInjectable(fields: {
     domain: string, 
   }) {
     return function <T>(target: Type<T>) {
-        var myclass=new target();
-        
         for(var funcId in container.functions)
         {
             var func= container.functions[funcId] as FunctionModel; 
-            if(!myclass[func.name])continue;
-            var fstr=myclass[func.name].toString();
-            var start=fstr.indexOf('(')
-            var end=fstr.indexOf('\n')
-            var fInterface=fstr.substr(start,end-start);
-            if(fInterface.indexOf('=')!=-1)
-            {
-                throw `${func.name} : you can't use default value`
-            }
-            start=fInterface.indexOf('(') 
-            fInterface=fInterface.substr(start+1,fInterface.indexOf(')')-start-1) 
-            var params=fInterface.split(',')
+            if(!target.prototype[func.name])continue;
             var paramList:ArgModel[]=[];
-            for(var param of params)
+            let indexes=Array.from(func.params.keys());
+            let maxIndex=Math.max(func.paramNames.length-1,indexes.length?Math.max(...indexes):-1);
+            for(let index=0;index<=maxIndex;index++)
             {
-                paramList.push(new ArgModel({name:param.trim()}))
+                let pmodel=func.params.get(index);
+                let paramName=pmodel?.name??func.paramNames[index]??`arg${index}`;
+                paramList.push(new ArgModel({name:paramName}))
             } 
             func.params.forEach((pmodel:ParamModel,fparam:number)=>{
  
