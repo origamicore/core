@@ -1,0 +1,162 @@
+﻿const assert = require('node:assert/strict');
+
+const ApplicationContextModule = require('../dist/src/applicationContext');
+const ApplicationContext = ApplicationContextModule.default;
+const { setAppContext } = ApplicationContextModule;
+const Router = require('../dist/src/router/router').default;
+const InternalService = require('../dist/src/models/internalService').default;
+const ExternalServiceModule = require('../dist/src/models/extrnalService');
+const ExtrnalService = ExternalServiceModule.default;
+const { HttpMethod } = ExternalServiceModule;
+const MessageModel = require('../dist/src/models/messageModel').default;
+const ArgModel = require('../dist/src/models/argModel').default;
+const ConfigModel = require('../dist/src/models/configModel').default;
+
+function createContext(defaultMethod = HttpMethod.None) {
+  const context = new ApplicationContext();
+  context.config = new ConfigModel({ defaultMethod });
+  setAppContext(context);
+  return context;
+}
+
+async function testRouterFacade() {
+  createContext();
+
+  Router.addInternalRoute(
+    'alpha',
+    'hello',
+    new InternalService({
+      functionName: 'hello',
+      args: [new ArgModel({ name: 'name' })],
+    })
+  );
+
+  const instance = {
+    name: 'alpha',
+    async hello(name) {
+      return `hello ${name}`;
+    },
+  };
+
+  Router.setInstance(instance);
+
+  assert.deepEqual(Router.getDomains(), ['alpha']);
+
+  const response = await Router.runInternal(
+    'alpha',
+    'hello',
+    new MessageModel({ data: { name: 'origami' } })
+  );
+
+  assert.equal(response.response.data, 'hello origami');
+}
+
+async function testExternalDispatch() {
+  createContext();
+
+  Router.addExternalRoute(
+    'users',
+    'byId',
+    new ExtrnalService({
+      functionName: 'byId',
+      method: HttpMethod.Get,
+      route: 'profile/:id',
+      args: [new ArgModel({ name: 'id', basicType: String, isRequired: true })],
+    })
+  );
+
+  const instance = {
+    name: 'users',
+    async byId(id) {
+      return { id };
+    },
+  };
+
+  Router.setInstance(instance);
+
+  const routeData = Router.getRouteData('users', 'byId');
+  assert.ok(routeData instanceof ExtrnalService);
+
+  const response = await Router.runExternal(
+    'users',
+    'byId',
+    new MessageModel({ data: {} }),
+    '/users/byId/profile/42',
+    'GET'
+  );
+
+  assert.equal(response.response.data.id, '42');
+}
+
+async function testApplicationContextIsolation() {
+  createContext();
+  Router.addInternalRoute(
+    'first',
+    'ping',
+    new InternalService({
+      functionName: 'ping',
+      args: [],
+    })
+  );
+
+  const firstInstance = {
+    name: 'first',
+    async ping() {
+      return 'pong';
+    },
+  };
+
+  Router.setInstance(firstInstance);
+
+  const firstResponse = await Router.runInternal('first', 'ping', new MessageModel());
+  assert.equal(firstResponse.response.data, 'pong');
+
+  createContext();
+  assert.deepEqual(Router.getDomains(), []);
+
+  const missingResponse = await Router.runInternal('first', 'ping', new MessageModel());
+  assert.equal(missingResponse.error.message, 'Domain Not Exist');
+}
+
+async function testDuplicateExternalServiceProtection() {
+  createContext();
+
+  Router.addExternalRoute(
+    'dup',
+    'profile',
+    new ExtrnalService({
+      functionName: 'profile',
+      method: HttpMethod.Get,
+    })
+  );
+
+  assert.throws(() => {
+    Router.addExternalRoute(
+      'dup',
+      'profile',
+      new ExtrnalService({
+        functionName: 'profileAgain',
+        method: HttpMethod.Get,
+      })
+    );
+  }, /Duplicated Service/);
+}
+
+async function run() {
+  const tests = [
+    ['Router facade keeps route registry and binding behavior intact', testRouterFacade],
+    ['External dispatch resolves route params through the extracted matcher and resolver', testExternalDispatch],
+    ['ApplicationContext isolates route state between runs', testApplicationContextIsolation],
+    ['Route registry still blocks duplicated external services with the same method', testDuplicateExternalServiceProtection],
+  ];
+
+  for (const [name, fn] of tests) {
+    await fn();
+    console.log(`PASS ${name}`);
+  }
+}
+
+run().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

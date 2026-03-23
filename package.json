@@ -5,6 +5,7 @@
   "main": "dist/index.js",
   "scripts": {
     "build": "npx tsc",
+    "test": "npm run build && node test/router-refactor.test.js",
     "publish": "npm publish",
     "run-sample": "node ./dist/sample/sample.js",
     "build and run ": "npx tsc & node ./dist/sample/sample.js"
