@@ -1,5 +1,5 @@
 import ModelService from "../decorators/modelService";
-import ExtrnalService from "../models/extrnalService";
+import ExternalService from "../models/externalService";
 import MessageModel from "../models/messageModel";
 import PackageIndex from "../models/packageIndex";
 import RouteResponse from "../models/routeResponse";
@@ -25,12 +25,12 @@ export default class Router
     return routeRegistry.getExternalServices(domain);
   }
 
-  static getRouteData(domain:string , service:string): ExtrnalService|ExtrnalService[]
+  static getRouteData(domain:string , service:string): ExternalService|ExternalService[]
   {
     return routeRegistry.getRouteData(domain,service);
   }
 
-  static addExternalRoute(domain:string , service:string , data:ExtrnalService)
+  static addExternalRoute(domain:string , service:string , data:ExternalService)
   {
     routeRegistry.addExternalRoute(domain,service,data);
   }
@@ -45,9 +45,14 @@ export default class Router
     return await routeTransportBridge.setMQSender(mqAddress,index);
   }
 
+  static async setMQReceiver(mqAddress:string,index:PackageIndex,maxProcess:number)
+  {
+    return await routeTransportBridge.setMQReceiver(mqAddress,index,maxProcess);
+  }
+
   static async setMQReciver(mqAddress:string,index:PackageIndex,maxProcess:number)
   {
-    return await routeTransportBridge.setMQReciver(mqAddress,index,maxProcess);
+    return await this.setMQReceiver(mqAddress,index,maxProcess);
   }
 
   static setInstance(index:PackageIndex)

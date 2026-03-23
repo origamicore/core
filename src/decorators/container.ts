@@ -1,4 +1,4 @@
-import { HttpMethod } from "../models/extrnalService";
+import { HttpMethod } from "../models/externalService";
 import ModelService, { ObjectModel } from "./modelService";
 export class ParamModel{
     index:number;

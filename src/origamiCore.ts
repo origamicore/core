@@ -34,7 +34,7 @@ export default class OrigamiCore
 					{
 						var instance=await this.createConfiguredInstance(config);
 						await instance.start();
-						Router.setMQReciver(mqAddress,instance,config.cloud.maxProcess);
+						Router.setMQReceiver(mqAddress,instance,config.cloud.maxProcess);
 						Router.setInstance(instance);
 						this.instances.push(instance); 
 					}

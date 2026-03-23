@@ -1,4 +1,4 @@
-import ExtrnalService from "../models/extrnalService";
+import ExternalService from "../models/externalService";
 import InternalService from "../models/internalService";
 import PackageIndex from "../models/packageIndex";
 import { routeRegistry } from "./routeRegistry";
@@ -15,10 +15,10 @@ export default class RouteInstanceBinder
             value.parent=index;
         });
 
-        service.externalServices.forEach((value:ExtrnalService|ExtrnalService[])=>{
+        service.externalServices.forEach((value:ExternalService|ExternalService[])=>{
             if(Array.isArray(value))
             {
-                value.forEach((srv:ExtrnalService)=>{
+                value.forEach((srv:ExternalService)=>{
                     srv.function=index[srv.functionName];
                     srv.parent=index;
                 });

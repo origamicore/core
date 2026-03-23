@@ -1,5 +1,5 @@
 import ArgModel from "../models/argModel";
-import ExtrnalService from "../models/extrnalService";
+import ExternalService from "../models/externalService";
 import InternalService from "../models/internalService";
 import MessageModel from "../models/messageModel";
 import RouteResponse from "../models/routeResponse";
@@ -35,7 +35,7 @@ export default class RouteArgumentResolver
         return data;
     }
 
-    resolveExternal(service:ExtrnalService,message:MessageModel,event?:(data:RouteResponse,reject?:boolean)=>void,eventKey?:any):any[]|RouteResponse
+    resolveExternal(service:ExternalService,message:MessageModel,event?:(data:RouteResponse,reject?:boolean)=>void,eventKey?:any):any[]|RouteResponse
     {
         let data:any[]=[];
         for(let arg of service.args)
@@ -62,7 +62,7 @@ export default class RouteArgumentResolver
         return data;
     }
 
-    applyRouteParams(message:MessageModel,service:ExtrnalService,route:string)
+    applyRouteParams(message:MessageModel,service:ExternalService,route:string)
     {
         let routeData=service.validateRoute(route);
         if(!routeData)return false;

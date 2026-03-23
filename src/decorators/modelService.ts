@@ -57,7 +57,7 @@ export default class ModelService
                 var title=prop?.title??prop.name; 
                 if(val==null || (typeof(val)=='string' && val===''))error +='['+title+' required],'  ; 
             }
-            error+=this.vaidateProp(prop,val,prop.name)
+            error+=this.validateProp(prop,val,prop.name)
         }
         if(error.length)
             return error;
@@ -69,9 +69,9 @@ export default class ModelService
         if(!model)return '';
         var field=model.props.filter(p=>p.name==propertyKey)[0];
         if(!field)return '';
-        return this.vaidateProp(field,newVal,propertyKey);
+        return this.validateProp(field,newVal,propertyKey);
     }
-    static vaidateProp(field:ModelProps,newVal:any,propertyKey:string):string
+    static validateProp(field:ModelProps,newVal:any,propertyKey:string):string
     {
         let text='' 
         if(field?.isRequired || newVal)
@@ -88,5 +88,9 @@ export default class ModelService
         }
         return text;
 
+    }
+    static vaidateProp(field:ModelProps,newVal:any,propertyKey:string):string
+    {
+        return this.validateProp(field,newVal,propertyKey);
     }
 }

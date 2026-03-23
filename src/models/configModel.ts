@@ -1,4 +1,4 @@
-import { HttpMethod } from "./extrnalService";
+import { HttpMethod } from "./externalService";
 import ModuleConfig from "./moduleConfig";
 
 export default class ConfigModel

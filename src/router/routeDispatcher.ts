@@ -1,4 +1,4 @@
-import ExtrnalService from "../models/extrnalService";
+import ExternalService from "../models/externalService";
 import MessageModel from "../models/messageModel";
 import RouteResponse from "../models/routeResponse";
 import InternalService from "../models/internalService";
@@ -35,7 +35,7 @@ export default class RouteDispatcher
     async runExternal(domain:string,service:string,message:MessageModel,route:string,httpMethod:string,event?:(data:RouteResponse,reject?:boolean)=>void,eventKey?:any):Promise<RouteResponse>
     {
         let externalService=routeMatcher.getExternalService(domain,service,route,httpMethod);
-        if(!(externalService instanceof ExtrnalService))
+        if(!(externalService instanceof ExternalService))
         {
             return new RouteResponse({error:externalService});
         }

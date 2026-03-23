@@ -9,7 +9,7 @@ import MessageModel from './src/models/messageModel';
 import ConfigModel from './src/models/configModel';
 import RouteResponse, { AddedResponse, ResponseDataModel, ResponseErrorModel } from './src/models/routeResponse';
 import OdataModel from './src/router/odataModel';
-import ExtrnalService, { HttpMethod } from './src/models/extrnalService';
+import ExternalService, { ExtrnalService, HttpMethod } from './src/models/externalService';
 import OriConfig, { OriConfigProps } from './src/decorators/config/ConfigDecorator';
 import { PropTypes } from './src/decorators/config/PropTypes';
 import ModelService,{  ObjectModel } from './src/decorators/modelService';
@@ -38,6 +38,7 @@ export {
 	AddedResponse,
 	OdataModel,
 	OdataInput,
+	ExternalService,
 	ExtrnalService,
 	HttpMethod,
 	EventInput,

@@ -13,12 +13,17 @@ export default class RouteTransportBridge
         return service;
     }
 
-    async setMQReciver(mqAddress:string,index:PackageIndex,maxProcess:number)
+    async setMQReceiver(mqAddress:string,index:PackageIndex,maxProcess:number)
     {
         let service=routeRegistry.getRouteService(index.name);
         if(!service)return null;
-        await service.setupMQReciver(mqAddress,index,maxProcess);
+        await service.setupMQReceiver(mqAddress,index,maxProcess);
         return service;
+    }
+
+    async setMQReciver(mqAddress:string,index:PackageIndex,maxProcess:number)
+    {
+        return await this.setMQReceiver(mqAddress,index,maxProcess);
     }
 
     isMQSender(domain:string)

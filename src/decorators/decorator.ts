@@ -1,5 +1,5 @@
 import ArgModel from "../models/argModel";
-import ExtrnalService, { HttpMethod } from "../models/extrnalService";
+import ExternalService, { HttpMethod } from "../models/externalService";
 import InternalService from "../models/internalService";
 import Router from "../router/router";
 import Container, { FunctionModel, FunctionOption, ModelContainer, ModelProps, ParamModel } from "./container"; 
@@ -261,7 +261,7 @@ export default function OriInjectable(fields: {
             {
                 var service=func.name;
                 if(func.option.service)service=func.option.service;
-                Router.addExternalRoute(fields.domain,service,new ExtrnalService({
+                Router.addExternalRoute(fields.domain,service,new ExternalService({
                     functionName:func.name,
                     isPublic:func.option.isPublic,
                     isEvent:func.option.isEvent,

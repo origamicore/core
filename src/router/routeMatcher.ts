@@ -1,5 +1,5 @@
 import { getAppContext } from "../applicationContext";
-import ExtrnalService, { HttpMethod } from "../models/extrnalService";
+import ExternalService, { HttpMethod } from "../models/externalService";
 import InternalService from "../models/internalService";
 import { ResponseErrorModel } from "../models/routeResponse";
 import RouteErrorMessage from "./routeErrorMessage";
@@ -23,7 +23,7 @@ export default class RouteMatcher
         return internalService;
     }
 
-    getExternalService(domain:string,service:string,route:string,httpMethod:string):ExtrnalService|ResponseErrorModel
+    getExternalService(domain:string,service:string,route:string,httpMethod:string):ExternalService|ResponseErrorModel
     {
         if(domain==null || !routeRegistry.getRouteService(domain))
         {
@@ -37,7 +37,7 @@ export default class RouteMatcher
             return RouteErrorMessage.serviceNotExist;
         }
 
-        let srv:ExtrnalService;
+        let srv:ExternalService;
         if(Array.isArray(existService))
         {
             srv=existService.filter(p=>p.method==httpMethod)[0];
