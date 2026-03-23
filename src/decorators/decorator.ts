@@ -127,7 +127,7 @@ function addService(target: any, propertyKey: string, descriptor: PropertyDescri
     const paramTypes = Reflect.getMetadata('design:paramtypes', target, propertyKey)
     if(paramTypes)
     {
-        let paramNames=(container.functions[propertyKey] as FunctionModel)?.paramNames??[];
+        let paramNames=container.getFunction(propertyKey)?.paramNames??[];
         var s = paramTypes.map(a => a) ;    
         for(let index=0;index< s.length;index++)
         { 
@@ -224,9 +224,8 @@ export default function OriInjectable(fields: {
     domain: string, 
   }) {
     return function <T>(target: Type<T>) {
-        for(var funcId in container.functions)
+        for(let func of container.getFunctions())
         {
-            var func= container.functions[funcId] as FunctionModel; 
             if(!target.prototype[func.name])continue;
             var paramList:ArgModel[]=[];
             let indexes=Array.from(func.params.keys());

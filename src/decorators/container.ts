@@ -86,20 +86,30 @@ export class FunctionModel{
 
 export default class Container{
     functions:Map<string,FunctionModel>=new Map<string,FunctionModel>();
+    getFunction(functionName:string)
+    {
+        return this.functions.get(functionName);
+    }
+    getFunctions()
+    {
+        return Array.from(this.functions.values());
+    }
+    private ensureFunction(functionName:string)
+    {
+        if(!this.functions.has(functionName))this.functions.set(functionName,new FunctionModel({name:functionName}));
+        return this.functions.get(functionName) as FunctionModel;
+    }
     setFunction(functionName:string,option:FunctionOption)
     {
-        if(!this.functions[functionName])this.functions[functionName]=new FunctionModel({name:functionName});
-        (this.functions[functionName] as FunctionModel).setOption(option); 
+        this.ensureFunction(functionName).setOption(option); 
     }
     addParamData(functionName:string,param:ParamModel)
     {
-        if(!this.functions[functionName])this.functions[functionName]=new FunctionModel({name:functionName});
-        (this.functions[functionName] as FunctionModel).addParamData( param); 
+        this.ensureFunction(functionName).addParamData( param); 
     }
     setParamNames(functionName:string,names:string[]=[] )
     {
-        if(!this.functions[functionName])this.functions[functionName]=new FunctionModel({name:functionName});
-        (this.functions[functionName] as FunctionModel).setParamNames(names);
+        this.ensureFunction(functionName).setParamNames(names);
     }
 }
 
