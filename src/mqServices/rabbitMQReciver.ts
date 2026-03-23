@@ -1,4 +1,5 @@
-import { MessageModel, Router } from "../..";
+import MessageModel from "../models/messageModel";
+import { routeDispatcher } from "../router/routeDispatcher";
 
 var amqp = require('amqplib/callback_api');
 export default class RabbitMQReciver
@@ -30,11 +31,11 @@ export default class RabbitMQReciver
                     let data=JSON.parse(msg.content.toString())
                     if(data.isInternal)
                     {
-                        resp =await Router.runInternal(data.domain,data.service,new MessageModel(data.message))
+                        resp =await routeDispatcher.runInternal(data.domain,data.service,new MessageModel(data.message))
                     }
                     else
                     {
-                        resp =await Router.runExternal(data.domain,data.service,new MessageModel(data.message),data.route,data.method);
+                        resp =await routeDispatcher.runExternal(data.domain,data.service,new MessageModel(data.message),data.route,data.method);
                     }
   
 

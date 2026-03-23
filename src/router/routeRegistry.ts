@@ -1,0 +1,67 @@
+import { getAppContext } from "../applicationContext";
+import ExtrnalService, { HttpMethod } from "../models/extrnalService";
+import InternalService from "../models/internalService";
+import RouteService from "./routeService";
+
+export default class RouteRegistry
+{
+    getRoutes()
+    {
+        return getAppContext().routes;
+    }
+
+    getDomains()
+    {
+        return Array.from(this.getRoutes().keys()).map(p=>p+'');
+    }
+
+    getExternalServices(domain:string)
+    {
+        let route=this.getRoutes().get(domain);
+        if(!route)return [];
+        return Array.from(route.externalServices.keys()).map(p=>p+'');
+    }
+
+    getRouteData(domain:string,service:string):ExtrnalService|ExtrnalService[]
+    {
+        let route=this.getRoutes().get(domain);
+        if(!route)return null;
+        return route.externalServices.get(service);
+    }
+
+    getRouteService(domain:string)
+    {
+        return this.getRoutes().get(domain);
+    }
+
+    addExternalRoute(domain:string,service:string,data:ExtrnalService)
+    {
+        if(!this.getRoutes().get(domain))this.getRoutes().set(domain,new RouteService());
+        let srv=this.getRoutes().get(domain).externalServices.get(service);
+        if(srv)
+        {
+            if(Array.isArray(srv))
+            {
+                if(srv.filter(p=>p.method==HttpMethod.None || p.method==data.method)[0] || data.method==HttpMethod.None)
+                    throw 'Duplicated Service : '+ domain+'/'+service;
+                srv.push(data);
+            }
+            else
+            {
+                if(srv.method==HttpMethod.None || srv.method==data.method || data.method==HttpMethod.None)
+                    throw 'Duplicated Service : '+ domain+'/'+service;
+                this.getRoutes().get(domain).externalServices.set(service,[srv,data]);
+            }
+            return;
+        }
+        this.getRoutes().get(domain).externalServices.set(service,data);
+    }
+
+    addInternalRoute(domain:string,service:string,data:InternalService)
+    {
+        if(!this.getRoutes().get(domain))this.getRoutes().set(domain,new RouteService());
+        this.getRoutes().get(domain).services.set(service,data);
+    }
+}
+
+export const routeRegistry=new RouteRegistry();
