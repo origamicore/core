@@ -33,6 +33,7 @@ export class AddedResponse
   streamFileDownload:string;
   directFileDownload:string;
   type:string;
+  headers:string[];
   stream:boolean
   public constructor(
       fields?: {  
@@ -41,6 +42,7 @@ export class AddedResponse
         streamFileDownload?: string
         directFileDownload?: string
         type?: string
+        headers?:string[];
         stream:boolean
       }) {
       if (fields) Object.assign(this, fields);
