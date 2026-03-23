@@ -15,6 +15,8 @@ const ArgModel = require('../dist/src/models/argModel').default;
 const ConfigModel = require('../dist/src/models/configModel').default;
 const OriInjectable = Core.OriInjectable;
 const OriService = Core.OriService;
+const OrigamiCore = Core.default;
+const ModuleConfig = Core.ModuleConfig;
 
 function createContext(defaultMethod = HttpMethod.None) {
   const context = new ApplicationContext();
@@ -173,6 +175,52 @@ async function testDecoratorMetadataSupportsDefaultParameters() {
   assert.equal(response.response.data, 'hello guest');
 }
 
+async function testOrigamiCoreAppliesModuleConfigLifecycle() {
+  createContext();
+
+  class LifecycleIndex {
+    constructor() {
+      this.name = 'lifecycle';
+      this.configCalls = 0;
+      this.startCalls = 0;
+      this.receivedConfig = null;
+    }
+
+    async jsonConfig(config) {
+      this.configCalls++;
+      this.receivedConfig = config;
+    }
+
+    async start() {
+      this.startCalls++;
+    }
+
+    async restart() {}
+
+    async stop() {}
+  }
+
+  class LifecycleConfig extends ModuleConfig {
+    constructor() {
+      super({ id: 'lifecycle-config' });
+      this.instance = new LifecycleIndex();
+    }
+
+    async createInstance() {
+      return this.instance;
+    }
+  }
+
+  const lifecycleConfig = new LifecycleConfig();
+  const app = new OrigamiCore(new ConfigModel({ packageConfig: [lifecycleConfig] }));
+
+  await app.start();
+
+  assert.equal(lifecycleConfig.instance.configCalls, 1);
+  assert.equal(lifecycleConfig.instance.startCalls, 1);
+  assert.equal(lifecycleConfig.instance.receivedConfig, lifecycleConfig);
+}
+
 async function run() {
   const tests = [
     ['Router facade keeps route registry and binding behavior intact', testRouterFacade],
@@ -180,6 +228,7 @@ async function run() {
     ['ApplicationContext isolates route state between runs', testApplicationContextIsolation],
     ['Route registry still blocks duplicated external services with the same method', testDuplicateExternalServiceProtection],
     ['Decorator metadata supports default parameters without toString parsing', testDecoratorMetadataSupportsDefaultParameters],
+    ['OrigamiCore applies module config lifecycle before startup', testOrigamiCoreAppliesModuleConfigLifecycle],
   ];
 
   for (const [name, fn] of tests) {

@@ -15,6 +15,12 @@ export default class OrigamiCore
 		this.config=config;
 		this.context.config=config;
 	}
+	private async createConfiguredInstance(config:ModuleConfig)
+	{
+		let instance=await config.createInstance();
+		await config.configureInstance(instance);
+		return instance;
+	}
 	async start(indexes:number[]=[],mqAddress:string='')
 	{ 
 		if(mqAddress)
@@ -26,7 +32,7 @@ export default class OrigamiCore
 				{
 					if(indexes.indexOf(i)>-1)
 					{
-						var instance=await config.createInstance();
+						var instance=await this.createConfiguredInstance(config);
 						await instance.start();
 						Router.setMQReciver(mqAddress,instance,config.cloud.maxProcess);
 						Router.setInstance(instance);
@@ -39,13 +45,13 @@ export default class OrigamiCore
 						{
 							continue
 						}
-						var instance=await config.createInstance();
+						var instance=await this.createConfiguredInstance(config);
 						Router.setMQSender(mqAddress,instance);					
 					}
 				}
 				else
 				{
-					var instance=await config.createInstance();
+					var instance=await this.createConfiguredInstance(config);
 					await instance.start();
 					Router.setInstance(instance);
 					this.instances.push(instance);
@@ -56,7 +62,7 @@ export default class OrigamiCore
 		{
 			for(var config of this.config.packageConfig)
 			{
-				var instance=await config.createInstance();
+				var instance=await this.createConfiguredInstance(config);
 				await instance.start();
 				Router.setInstance(instance);
 				this.instances.push(instance);

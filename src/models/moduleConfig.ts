@@ -15,5 +15,13 @@ export default abstract class ModuleConfig
         if (fields) Object.assign(this, fields);
         if(!this.id)this.id=Math.random().toString();
     }
+    async configureInstance(instance:PackageIndex)
+    {
+        if(instance?.jsonConfig)
+        {
+            await instance.jsonConfig(this);
+        }
+        return instance;
+    }
     abstract createInstance():Promise<PackageIndex> ;
 }

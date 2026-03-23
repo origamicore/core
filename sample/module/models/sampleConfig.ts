@@ -5,9 +5,7 @@ import SubConfig from "./subConfig";
 export default class SampleConfig extends ModuleConfig
 {
     async createInstance(): Promise<PackageIndex> {
-        var instance = new SampleIndex();
-        instance.jsonConfig(this);
-        return instance;
+        return new SampleIndex();
     }
     @OriConfigProps({
         title:'Databse Context',
