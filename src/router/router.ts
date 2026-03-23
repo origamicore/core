@@ -1,7 +1,7 @@
-import ModelService from "../decorators/modelService";
+﻿import ModelRegistry from "../decorators/modelRegistry";
 import ExternalService from "../models/externalService";
 import MessageModel from "../models/messageModel";
-import PackageIndex from "../models/packageIndex";
+import ModuleInstance from "../models/moduleInstance";
 import RouteResponse from "../models/routeResponse";
 import { routeDispatcher } from "./routeDispatcher";
 import { routeInstanceBinder } from "./routeInstanceBinder";
@@ -12,7 +12,7 @@ export default class Router
 {
   static getModel(name:string)
   {
-    return ModelService.getModel(name);
+    return ModelRegistry.getModel(name);
   }
 
   static getDomains()
@@ -40,22 +40,22 @@ export default class Router
     routeRegistry.addInternalRoute(domain,service,data);
   }
 
-  static async setMQSender(mqAddress:string,index:PackageIndex)
+  static async setMQSender(mqAddress:string,index:ModuleInstance)
   {
     return await routeTransportBridge.setMQSender(mqAddress,index);
   }
 
-  static async setMQReceiver(mqAddress:string,index:PackageIndex,maxProcess:number)
+  static async setMQReceiver(mqAddress:string,index:ModuleInstance,maxProcess:number)
   {
     return await routeTransportBridge.setMQReceiver(mqAddress,index,maxProcess);
   }
 
-  static async setMQReciver(mqAddress:string,index:PackageIndex,maxProcess:number)
+  static async setMQReciver(mqAddress:string,index:ModuleInstance,maxProcess:number)
   {
     return await this.setMQReceiver(mqAddress,index,maxProcess);
   }
 
-  static setInstance(index:PackageIndex)
+  static setInstance(index:ModuleInstance)
   {
     return routeInstanceBinder.bind(index);
   }
@@ -70,3 +70,4 @@ export default class Router
     return await routeDispatcher.runExternal(domain,service,message,route,httpMethod,event,eventKey);
   }
 }
+

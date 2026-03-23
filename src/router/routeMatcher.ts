@@ -1,4 +1,4 @@
-import { getAppContext } from "../applicationContext";
+﻿import { getAppContext } from "../applicationContext";
 import ExternalService, { HttpMethod } from "../models/externalService";
 import InternalService from "../models/internalService";
 import { ResponseErrorModel } from "../models/routeResponse";
@@ -9,12 +9,12 @@ export default class RouteMatcher
 {
     getInternalService(domain:string,service:string):InternalService|ResponseErrorModel
     {
-        if(domain==null || !routeRegistry.getRouteService(domain))
+        if(domain==null || !routeRegistry.getRouteRuntime(domain))
         {
             return RouteErrorMessage.domainNotExist;
         }
 
-        let internalService=routeRegistry.getRouteService(domain)?.services.get(service);
+        let internalService=routeRegistry.getRouteRuntime(domain)?.services.get(service);
         if(!internalService)
         {
             return RouteErrorMessage.serviceNotExist;
@@ -25,13 +25,13 @@ export default class RouteMatcher
 
     getExternalService(domain:string,service:string,route:string,httpMethod:string):ExternalService|ResponseErrorModel
     {
-        if(domain==null || !routeRegistry.getRouteService(domain))
+        if(domain==null || !routeRegistry.getRouteRuntime(domain))
         {
             return RouteErrorMessage.domainNotExist;
         }
 
-        let routeService=routeRegistry.getRouteService(domain);
-        let existService=routeService?.externalServices.get(service);
+        let routeRuntime=routeRegistry.getRouteRuntime(domain);
+        let existService=routeRuntime?.externalServices.get(service);
         if(!existService)
         {
             return RouteErrorMessage.serviceNotExist;
@@ -65,3 +65,4 @@ export default class RouteMatcher
 }
 
 export const routeMatcher=new RouteMatcher();
+

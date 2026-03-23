@@ -1,5 +1,5 @@
-import { HttpMethod } from "../models/externalService";
-import ModelService, { ObjectModel } from "./modelService";
+﻿import { HttpMethod } from "../models/externalService";
+import ModelRegistry, { ObjectModel } from "./modelRegistry";
 export class ParamModel{
     index:number;
     name:string;
@@ -151,7 +151,8 @@ export class ModelContainer
     }
     static addModel(className:string,data?:any)
     {
-        ModelService.addModel(new ObjectModel({name:className,props:this.props,data}));  
+        ModelRegistry.addModel(new ObjectModel({name:className,props:this.props,data}));  
         this.props=[]
     }
 }
+

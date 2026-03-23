@@ -1,13 +1,13 @@
-import ExternalService from "../models/externalService";
+﻿import ExternalService from "../models/externalService";
 import InternalService from "../models/internalService";
-import PackageIndex from "../models/packageIndex";
+import ModuleInstance from "../models/moduleInstance";
 import { routeRegistry } from "./routeRegistry";
 
 export default class RouteInstanceBinder
 {
-    bind(index:PackageIndex)
+    bind(index:ModuleInstance)
     {
-        let service=routeRegistry.getRouteService(index.name);
+        let service=routeRegistry.getRouteRuntime(index.name);
         if(!service)return null;
 
         service.services.forEach((value:InternalService)=>{
@@ -37,3 +37,4 @@ export default class RouteInstanceBinder
 }
 
 export const routeInstanceBinder=new RouteInstanceBinder();
+

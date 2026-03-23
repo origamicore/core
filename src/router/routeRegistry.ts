@@ -1,7 +1,7 @@
-import { getAppContext } from "../applicationContext";
+﻿import { getAppContext } from "../applicationContext";
 import ExternalService, { HttpMethod } from "../models/externalService";
 import InternalService from "../models/internalService";
-import RouteService from "./routeService";
+import RouteRuntime from "./routeRuntime";
 
 export default class RouteRegistry
 {
@@ -29,14 +29,14 @@ export default class RouteRegistry
         return route.externalServices.get(service);
     }
 
-    getRouteService(domain:string)
+    getRouteRuntime(domain:string)
     {
         return this.getRoutes().get(domain);
     }
 
     addExternalRoute(domain:string,service:string,data:ExternalService)
     {
-        if(!this.getRoutes().get(domain))this.getRoutes().set(domain,new RouteService());
+        if(!this.getRoutes().get(domain))this.getRoutes().set(domain,new RouteRuntime());
         let srv=this.getRoutes().get(domain).externalServices.get(service);
         if(srv)
         {
@@ -59,9 +59,10 @@ export default class RouteRegistry
 
     addInternalRoute(domain:string,service:string,data:InternalService)
     {
-        if(!this.getRoutes().get(domain))this.getRoutes().set(domain,new RouteService());
+        if(!this.getRoutes().get(domain))this.getRoutes().set(domain,new RouteRuntime());
         this.getRoutes().get(domain).services.set(service,data);
     }
 }
 
 export const routeRegistry=new RouteRegistry();
+

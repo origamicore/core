@@ -1,10 +1,10 @@
-import ConfigModel from "./models/configModel";
-import RouteService from "./router/routeService";
+﻿import ConfigModel from "./models/configModel";
+import RouteRuntime from "./router/routeRuntime";
 
 export default class ApplicationContext
 {
     config:ConfigModel;
-    routes: Map<string,RouteService> = new Map<string,RouteService>();
+    routes: Map<string,RouteRuntime> = new Map<string,RouteRuntime>();
 
     activate()
     {
@@ -30,3 +30,4 @@ export function setAppContext(context:ApplicationContext)
     currentContext=context;
     return currentContext;
 }
+

@@ -1,8 +1,8 @@
-import { OriModel, OriProps,IOriModel } from "../../../"; 
+﻿import { OriModel, OriProps,OriModelBase } from "../../../"; 
 import Model2 from "./model2";
 
 @OriModel()
-export default class TestModel extends IOriModel
+export default class TestModel extends OriModelBase
 {
     @OriProps({minLength:5,isRequired:true})
     fname:string;

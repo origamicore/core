@@ -1,14 +1,14 @@
-import ApplicationContext from "./applicationContext";
+﻿import ApplicationContext from "./applicationContext";
 import { CloudType } from "./models/cloudConfig";
 import ConfigModel from "./models/configModel";
 import ModuleConfig from "./models/moduleConfig";
-import PackageIndex from "./models/packageIndex";
+import ModuleInstance from "./models/moduleInstance";
 import Router from "./router/router";
 export default class OrigamiCore
 {
 	config:ConfigModel;
 	context:ApplicationContext;
-	instances:PackageIndex[]=[]
+	instances:ModuleInstance[]=[]
 	constructor(config:ConfigModel,context:ApplicationContext=ApplicationContext.getCurrent())
 	{
 		this.context=context.activate();
@@ -98,3 +98,4 @@ export default class OrigamiCore
 		}
 	}
 }
+

@@ -1,9 +1,9 @@
-import ArgModel from "../models/argModel";
+﻿import ArgModel from "../models/argModel";
 import ExternalService, { HttpMethod } from "../models/externalService";
 import InternalService from "../models/internalService";
 import Router from "../router/router";
 import Container, { FunctionModel, FunctionOption, ModelContainer, ModelProps, ParamModel } from "./container"; 
-import ModelService from "./modelService"; 
+import ModelRegistry from "./modelRegistry"; 
 import 'reflect-metadata'
 import * as fs from "fs";
 import * as path from "path";
@@ -327,10 +327,10 @@ export function OriProps(fields?: {
             return  this['@'+propertyKey];
         };
         const setter = function(newVal: any) {  
-            var errors = ModelService.validate(this.constructor.name,propertyKey,newVal); 
+            var errors = ModelRegistry.validate(this.constructor.name,propertyKey,newVal); 
             if(errors?.length)
             {
-                let x= ModelService.getModel(className)
+                let x= ModelRegistry.getModel(className)
                 throw errors
 
             }
@@ -344,3 +344,4 @@ export function OriProps(fields?: {
     }
 
 }
+

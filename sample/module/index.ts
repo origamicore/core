@@ -1,9 +1,9 @@
- 
-import {OriInjectable,PackageIndex,DataInput, OriService, SessionInput,ModuleConfig, EventInput, HttpMethod, OriGetService, EventKeyInput} from "../../"; 
+﻿ 
+import {OriInjectable,ModuleInstance,DataInput, OriService, SessionInput,ModuleConfig, EventInput, HttpMethod, OriGetService, EventKeyInput} from "../../"; 
 import TestModel from "./models/testModel"; 
 
 @OriInjectable({domain:'test'})
-class SampleIndex implements PackageIndex
+class SampleIndex implements ModuleInstance
 { 
     name:string='test';
     jsonConfig(moduleConfig: ModuleConfig): Promise<void> { 
@@ -85,4 +85,5 @@ class SampleIndex1
 }
 export {SampleIndex1}
 export default SampleIndex
+
 

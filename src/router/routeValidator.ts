@@ -1,4 +1,4 @@
-import { IOriModel } from "../..";
+﻿import { OriModelBase } from "../..";
 import ArgModel from "../models/argModel";
 import RouteErrorMessage from "./routeErrorMessage";
 
@@ -24,7 +24,7 @@ export default class RouteValidator
 
     validateConvertedArgument(arg:ArgModel,value:any)
     {
-        if(value instanceof IOriModel)
+        if(value instanceof OriModelBase)
         {
             let validate=value.isValid();
             if(validate!==true)
@@ -41,3 +41,4 @@ export default class RouteValidator
 }
 
 export const routeValidator=new RouteValidator();
+

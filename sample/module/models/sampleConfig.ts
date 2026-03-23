@@ -1,10 +1,10 @@
-import SampleIndex from "..";
-import { ModuleConfig, OriConfig, OriConfigProps, PackageIndex, PropTypes } from "../../..";
+﻿import SampleIndex from "..";
+import { ModuleConfig, OriConfig, OriConfigProps, ModuleInstance, PropTypes } from "../../..";
 import SubConfig from "./subConfig";
 @OriConfig({title:'Sample Config',isRoot:true})
 export default class SampleConfig extends ModuleConfig
 {
-    async createInstance(): Promise<PackageIndex> {
+    async createInstance(): Promise<ModuleInstance> {
         return new SampleIndex();
     }
     @OriConfigProps({
@@ -23,3 +23,4 @@ export default class SampleConfig extends ModuleConfig
     })
     subConfig:Map<string,SubConfig> ;
 }
+

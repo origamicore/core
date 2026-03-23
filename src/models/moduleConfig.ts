@@ -1,5 +1,5 @@
-import CloudConfig from "./cloudConfig";
-import PackageIndex from "./packageIndex";
+﻿import CloudConfig from "./cloudConfig";
+import ModuleInstance from "./moduleInstance";
 
 export default abstract class ModuleConfig
 {
@@ -15,7 +15,7 @@ export default abstract class ModuleConfig
         if (fields) Object.assign(this, fields);
         if(!this.id)this.id=Math.random().toString();
     }
-    async configureInstance(instance:PackageIndex)
+    async configureInstance(instance:ModuleInstance)
     {
         if(instance?.jsonConfig)
         {
@@ -23,5 +23,6 @@ export default abstract class ModuleConfig
         }
         return instance;
     }
-    abstract createInstance():Promise<PackageIndex> ;
+    abstract createInstance():Promise<ModuleInstance> ;
 }
+
