@@ -1,19 +1,8 @@
- 
-import GlobalModels from './src/models/globalModels'; 
-var globalModel:GlobalModels=new GlobalModels();
-if(global.origamicore)
-{
-  globalModel=global.origamicore as GlobalModels ;
-}  
-else
-{
-  global.origamicore=globalModel
-}
-
 import ModuleConfig from './src/models/moduleConfig';
 import PackageIndex from './src/models/packageIndex'; 
 import OrigamiCore from './src/origamiCore';
 import Router from './src/router/router';
+import ApplicationContext from './src/applicationContext';
 import OriInjectable, { DataInput, EventInput, EventKeyInput, OdataInput, OriGetService, OriModel, OriPostService, OriProps, OriService, SessionInput } from "./src/decorators/decorator";
 import IOriModel from './src/decorators/validation/iOriModel';
 import MessageModel from './src/models/messageModel';
@@ -33,6 +22,7 @@ export {
 	ModuleConfig,
 	ConfigModel,
 	PackageIndex,
+	ApplicationContext,
 	Router,
 	OriInjectable,
 	DataInput, 

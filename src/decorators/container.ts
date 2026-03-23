@@ -1,8 +1,5 @@
 import { HttpMethod } from "../models/extrnalService";
-import GlobalModels from "../models/globalModels";
 import ModelService, { ObjectModel } from "./modelService";
-
-var globalModel:GlobalModels=global.origamicore as GlobalModels ; 
 export class ParamModel{
     index:number;
     type:'session'|'input'|'odata'|'event'|'eventKey';
@@ -131,7 +128,7 @@ export class ModelContainer
     }
     static addModel(className:string,data?:any)
     {
-        globalModel.models.set(className,new ObjectModel({name:className,props:this.props,data}));  
+        ModelService.addModel(new ObjectModel({name:className,props:this.props,data}));  
         this.props=[]
     }
 }

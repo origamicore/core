@@ -1,7 +1,5 @@
 import ArgModel from "./argModel"; 
 import { DefaultFunction } from "./defaultFunction";
-import GlobalModels from "./globalModels";
-var globalModel:GlobalModels=global.origamicore as GlobalModels; 
 export enum HttpMethod
 {
     Get="GET",

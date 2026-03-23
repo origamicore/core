@@ -1,10 +1,5 @@
-import { ObjectModel } from "../decorators/modelService";
-import RouteService from "../router/routeService";
-import ConfigModel from "./configModel";
+import ApplicationContext from "../applicationContext";
 
-export default class GlobalModels
+export default class GlobalModels extends ApplicationContext
 {
-    models:Map<string,ObjectModel>=new Map<string,ObjectModel>();
-    routes: Map<String,RouteService> = new Map<String,RouteService>();  
-	config:ConfigModel;
 }

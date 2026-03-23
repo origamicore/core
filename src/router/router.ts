@@ -1,7 +1,7 @@
 import { IOriModel } from "../..";
+import { getAppContext } from "../applicationContext";
 import ModelService from "../decorators/modelService";
 import ExtrnalService, { HttpMethod } from "../models/extrnalService";
-import GlobalModels from "../models/globalModels";
 import InternalService from "../models/internalService";
 import MessageModel from "../models/messageModel";
 import PackageIndex from "../models/packageIndex";
@@ -11,47 +11,38 @@ import OdataModel from "./odataModel";
 import RouteErrorMessage from "./routeErrorMessage"; 
 import RouteService, { RouteType } from "./routeService";
 import UploadService from "./uploadService";
- 
-var globalModel:GlobalModels=new GlobalModels();
-if(global.origamicore)
-{
-  globalModel=global.origamicore as GlobalModels ;
-}  
-else
-{
-  global.origamicore=globalModel
-}
-
-var routes = globalModel.routes; 
-
 
 export default class Router
 {  
   //static routes = new Map<String,RouteService>();  
+  private static get routes()
+  {
+    return getAppContext().routes;
+  }
   static getModel(name:string)
   {
     return ModelService.getModel(name)
   }
   static getDomains()
   {
-    return Array.from(routes.keys() ).map(p=>p+'')
+    return Array.from(this.routes.keys() ).map(p=>p+'')
   }
   static getExternalServices(domain:string)
   {
-    return Array.from(routes.get(domain).externalServices.keys() ) .map(p=>p+'')
+    return Array.from(this.routes.get(domain).externalServices.keys() ) .map(p=>p+'')
 
   }
   static getRouteData(domain:string , service:string): ExtrnalService|ExtrnalService[]
   {
-    if(!routes.get(domain))return null;
-    var route= routes.get(domain) ;
+    if(!this.routes.get(domain))return null;
+    var route= this.routes.get(domain) ;
     if(!route.externalServices.get(service) )return null;
     return route.externalServices.get(service);
   } 
   static addExternalRoute(domain:string , service:string , data:ExtrnalService)
   {
-    if(!routes.get(domain))routes.set(domain,new RouteService());
-    let srv=routes.get(domain).externalServices.get(service);
+    if(!this.routes.get(domain))this.routes.set(domain,new RouteService());
+    let srv=this.routes.get(domain).externalServices.get(service);
     if(srv)
     { 
       if(Array.isArray(srv))
@@ -64,39 +55,39 @@ export default class Router
       { 
         if(srv.method==HttpMethod.None || srv.method==data.method || data.method==HttpMethod.None)
           throw 'Duplicated Service : '+ domain+'/'+service
-        routes.get(domain).externalServices.set(service,[srv,data])
+        this.routes.get(domain).externalServices.set(service,[srv,data])
       }
     }
     else
     {
-      routes.get(domain).externalServices.set(service,data)  ;
+      this.routes.get(domain).externalServices.set(service,data)  ;
     } 
   }
   static addInternalRoute(domain:string , service:string , data:InternalService)
   {
-    if(!routes.get(domain))routes.set(domain,new RouteService());
-    routes.get(domain).services.set(service,data) ;
+    if(!this.routes.get(domain))this.routes.set(domain,new RouteService());
+    this.routes.get(domain).services.set(service,data) ;
   }
   static async setMQSender(mqAddress:string,index:PackageIndex)
   {
     var domain=index.name;
-    if(!routes.get(domain))return null;
-    var service=routes.get(domain); 
+    if(!this.routes.get(domain))return null;
+    var service=this.routes.get(domain); 
     await service.setupMQSender(mqAddress,index);
 
   }
   static async setMQReciver(mqAddress:string,index:PackageIndex,maxProcess:number)
   {
     var domain=index.name;
-    if(!routes.get(domain))return null;
-    var service=routes.get(domain); 
+    if(!this.routes.get(domain))return null;
+    var service=this.routes.get(domain); 
     await service.setupMQReciver(mqAddress,index,maxProcess);
   }
   static setInstance(index:PackageIndex)
   {
     var domain=index.name;
-    if(!routes.get(domain))return null;
-    var service=routes.get(domain) 
+    if(!this.routes.get(domain))return null;
+    var service=this.routes.get(domain) 
     service.services.forEach( (value: InternalService) => {
        
       value.function=index[value.functionName]
@@ -125,15 +116,15 @@ export default class Router
   static async runInternal(domain:string ,service:string ,message:MessageModel,event?:(RouteResponse)=>void,eventKey?:any ):Promise<RouteResponse>
   { 
      
-    if(domain==null || !routes.get(domain))
+    if(domain==null || !this.routes.get(domain))
     {
       return new RouteResponse({error: RouteErrorMessage.domainNotExist});
     }  
-    if( !routes.get(domain)?.services.get(service))
+    if( !this.routes.get(domain)?.services.get(service))
     {
       return new RouteResponse({error: RouteErrorMessage.serviceNotExist});
     }
-    var d=routes.get(domain);
+    var d=this.routes.get(domain);
     if(d.type==RouteType.MQSender)
     {
       return await d.sendMessage(true,domain,service,message)
@@ -226,15 +217,15 @@ export default class Router
   static async runExternal(domain:string ,service:string ,message:MessageModel,route:string,httpMethod:string ,event?:(data:RouteResponse,reject?:boolean)=>void,eventKey?:any  ):Promise<RouteResponse>
   { 
     
-    if(domain==null || !routes.get(domain))
+    if(domain==null || !this.routes.get(domain))
     {
       return new RouteResponse({error: RouteErrorMessage.domainNotExist});
     }  
-    if( !routes.get(domain)?.externalServices.get(service))
+    if( !this.routes.get(domain)?.externalServices.get(service))
     {
       return new RouteResponse({error: RouteErrorMessage.serviceNotExist});
     }
-    var d=routes.get(domain);
+    var d=this.routes.get(domain);
     
     if(d.type==RouteType.MQSender)
     {
@@ -262,7 +253,7 @@ export default class Router
     {
       message.data[param]=routeData[param];
     }
-    var method=srv.method??globalModel.config.defaultMethod;
+    var method=srv.method??getAppContext().config?.defaultMethod;
     if(method && method!=HttpMethod.None && method!=httpMethod)
     {
       return new RouteResponse({error: RouteErrorMessage.serviceNotExist});
