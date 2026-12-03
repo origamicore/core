@@ -14,6 +14,7 @@ class ExternalService
 {
     routeMap:{isParam:boolean,name:string}[]=[]
     parent:any;
+    providerType?:new (...args:any[])=>any;
     functionName:string;
     function:Function ; 
     isPublic:boolean=true; 
@@ -32,6 +33,7 @@ class ExternalService
             args?: ArgModel[]  
             maxUploadSize?:number
             parent?:any;
+            providerType?:new (...args:any[])=>any;
             method:HttpMethod; 
             route?:string;
         }) {

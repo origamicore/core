@@ -48,6 +48,7 @@ export class FunctionOption
 }
 export class FunctionModel{
     name:string='';
+    ownerType:Type<any>;
     option:FunctionOption;
     paramNames:string[]=[];
     params:Map<number,ParamModel>=new Map<number,ParamModel>();
@@ -81,6 +82,14 @@ export class FunctionModel{
     {
         this.option=option;
     }
+    setOwnerType(ownerType:Type<any>)
+    {
+        this.ownerType=ownerType;
+    }
+}
+
+export interface Type<T> {
+    new (...args: any[]): T;
 }
 
 

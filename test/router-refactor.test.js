@@ -223,6 +223,75 @@ async function testDecoratorMetadataSupportsDefaultParameters() {
   assert.equal(response.response.data, 'hello guest');
 }
 
+async function testInjectableRouteUsesItsOwnInstanceMethods() {
+  createContext();
+
+  class MigrationService {
+    async commit() {
+      return this.prepare();
+    }
+
+    async prepare() {
+      return 'prepared';
+    }
+  }
+
+  Reflect.defineMetadata('design:paramtypes', [], MigrationService.prototype, 'commit');
+  OriService({ isInternal: true })(
+    MigrationService.prototype,
+    'commit',
+    Object.getOwnPropertyDescriptor(MigrationService.prototype, 'commit')
+  );
+  OriInjectable({ domain: 'migration-instance' })(MigrationService);
+
+  Router.setInstance({ name: 'migration-instance' });
+  const response = await Router.runInternal('migration-instance', 'commit', new MessageModel());
+
+  assert.equal(response.response.data, 'prepared');
+}
+
+async function testInjectableServicesCanBeInjectedIntoOtherServices() {
+  createContext();
+
+  class AuthService {
+    constructor() {
+      this.calls = 0;
+    }
+
+    async identify() {
+      this.calls++;
+      return this.calls;
+    }
+  }
+
+  class ProfileService {
+    constructor(authService) {
+      this.authService = authService;
+    }
+
+    async getProfile() {
+      return { call: await this.authService.identify() };
+    }
+  }
+
+  OriInjectable({ domain: 'service-dependencies' })(AuthService);
+  Reflect.defineMetadata('design:paramtypes', [AuthService], ProfileService);
+  Reflect.defineMetadata('design:paramtypes', [], ProfileService.prototype, 'getProfile');
+  OriService({ isInternal: true })(
+    ProfileService.prototype,
+    'getProfile',
+    Object.getOwnPropertyDescriptor(ProfileService.prototype, 'getProfile')
+  );
+  OriInjectable({ domain: 'service-dependencies' })(ProfileService);
+
+  Router.setInstance({ name: 'service-dependencies' });
+  const first = await Router.runInternal('service-dependencies', 'getProfile', new MessageModel());
+  const second = await Router.runInternal('service-dependencies', 'getProfile', new MessageModel());
+
+  assert.deepEqual(first.response.data, { call: 1 });
+  assert.deepEqual(second.response.data, { call: 2 });
+}
+
 async function testOrigamiCoreAppliesModuleConfigLifecycle() {
   createContext();
 
@@ -277,6 +346,8 @@ async function run() {
     ['Route registry still blocks duplicated external services with the same method', testDuplicateExternalServiceProtection],
     ['External routes may share a service and method when their paths do not overlap', testExternalRoutesCanShareServiceAndMethod],
     ['Decorator metadata supports default parameters without toString parsing', testDecoratorMetadataSupportsDefaultParameters],
+    ['Injectable routes call ordinary methods on their own service instance', testInjectableRouteUsesItsOwnInstanceMethods],
+    ['Injectable services resolve shared constructor dependencies', testInjectableServicesCanBeInjectedIntoOtherServices],
     ['OrigamiCore applies module config lifecycle before startup', testOrigamiCoreAppliesModuleConfigLifecycle],
   ];
 

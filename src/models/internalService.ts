@@ -4,6 +4,7 @@ import { DefaultFunction } from "./defaultFunction";
 export default class InternalService
 {
     parent:any;
+    providerType?:new (...args:any[])=>any;
     functionName:string;
     function:Function ;   
     args:ArgModel[]=[];
@@ -15,6 +16,7 @@ export default class InternalService
             args?:ArgModel[]
             parent?:any
             isEvent?:boolean;
+            providerType?:new (...args:any[])=>any;
         }) {
         if (fields) Object.assign(this, fields);
     }

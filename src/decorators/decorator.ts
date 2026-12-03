@@ -2,7 +2,7 @@
 import ExternalService, { HttpMethod } from "../models/externalService";
 import InternalService from "../models/internalService";
 import Router from "../router/router";
-import Container, { FunctionModel, FunctionOption, ModelContainer, ModelProps, ParamModel } from "./container"; 
+import Container, { FunctionModel, FunctionOption, ModelContainer, ModelProps, ParamModel, Type } from "./container";
 import ModelRegistry from "./modelRegistry"; 
 import 'reflect-metadata'
 import * as fs from "fs";
@@ -162,7 +162,8 @@ function addService(target: any, propertyKey: string, descriptor: PropertyDescri
     {
         console.log('Service Type Warning');
     }
-    container.setFunction(propertyKey,new FunctionOption(fields as any)); 
+    container.setFunction(propertyKey,new FunctionOption(fields as any));
+    container.getFunction(propertyKey)?.setOwnerType(target.constructor);
 
 }
 export function OriService(fields?: {
@@ -214,11 +215,6 @@ export function OriPostService(fields?: {
          addService(target,propertyKey,descriptor,fields)
     };
 }
-
-
-interface Type<T> {
-    new (...args: any[]): T;
-  }
   
 export default function OriInjectable(fields: {
     domain: string, 
@@ -254,7 +250,8 @@ export default function OriInjectable(fields: {
                 Router.addInternalRoute(fields.domain,service,new InternalService({
                     isEvent:func.option.isEvent,
                     functionName:func.name,
-                    args:paramList
+                    args:paramList,
+                    providerType:func.ownerType
                 }) )
             }
             else
@@ -269,7 +266,8 @@ export default function OriInjectable(fields: {
                     roles:func.option.roles, 
                     args:paramList,
                     method:func.option.method,
-                    route:func.option.route
+                    route:func.option.route,
+                    providerType:func.ownerType
                 }))
 
             }
