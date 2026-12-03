@@ -148,6 +148,54 @@ async function testDuplicateExternalServiceProtection() {
   }, /Duplicated Service/);
 }
 
+async function testExternalRoutesCanShareServiceAndMethod() {
+  createContext();
+
+  Router.addExternalRoute(
+    'users',
+    'profile',
+    new ExtrnalService({
+      functionName: 'byId',
+      method: HttpMethod.Get,
+      route: ':id',
+    })
+  );
+  Router.addExternalRoute(
+    'users',
+    'profile',
+    new ExtrnalService({
+      functionName: 'search',
+      method: HttpMethod.Get,
+      route: 'search',
+    })
+  );
+
+  const byId = Router.getRouteData('users', 'profile');
+  assert.ok(Array.isArray(byId));
+
+  const matcher = require('../dist/src/router/routeMatcher').routeMatcher;
+  assert.equal(
+    matcher.getExternalService('users', 'profile', '/users/profile/search', 'GET').functionName,
+    'search'
+  );
+  assert.equal(
+    matcher.getExternalService('users', 'profile', '/users/profile/42', 'GET').functionName,
+    'byId'
+  );
+
+  assert.throws(() => {
+    Router.addExternalRoute(
+      'users',
+      'profile',
+      new ExtrnalService({
+        functionName: 'byName',
+        method: HttpMethod.Get,
+        route: ':name',
+      })
+    );
+  }, /Duplicated Service/);
+}
+
 async function testDecoratorMetadataSupportsDefaultParameters() {
   createContext();
 
@@ -227,6 +275,7 @@ async function run() {
     ['External dispatch resolves route params through the extracted matcher and resolver', testExternalDispatch],
     ['ApplicationContext isolates route state between runs', testApplicationContextIsolation],
     ['Route registry still blocks duplicated external services with the same method', testDuplicateExternalServiceProtection],
+    ['External routes may share a service and method when their paths do not overlap', testExternalRoutesCanShareServiceAndMethod],
     ['Decorator metadata supports default parameters without toString parsing', testDecoratorMetadataSupportsDefaultParameters],
     ['OrigamiCore applies module config lifecycle before startup', testOrigamiCoreAppliesModuleConfigLifecycle],
   ];

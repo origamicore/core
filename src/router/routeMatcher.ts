@@ -37,30 +37,21 @@ export default class RouteMatcher
             return RouteErrorMessage.serviceNotExist;
         }
 
-        let srv:ExternalService;
-        if(Array.isArray(existService))
-        {
-            srv=existService.filter(p=>p.method==httpMethod)[0];
-            if(!srv)
-            {
-                return RouteErrorMessage.serviceNotExist;
-            }
-        }
-        else
-        {
-            srv=existService;
-        }
+        let services=Array.isArray(existService) ? existService : [existService];
+        let candidates=services.filter(srv=>{
+            let method=srv.method??getAppContext().config?.defaultMethod;
+            return (!method || method==HttpMethod.None || method==httpMethod) && srv.validateRoute(route)!==false;
+        });
+        if(!candidates.length)return RouteErrorMessage.serviceNotExist;
 
-        let routeData=srv.validateRoute(route);
-        if(!routeData)return RouteErrorMessage.serviceNotExist;
+        // Prefer literal segments over parameters, e.g. "search" over ":id".
+        candidates.sort((left,right)=>this.routeSpecificity(right)-this.routeSpecificity(left));
+        return candidates[0];
+    }
 
-        let method=srv.method??getAppContext().config?.defaultMethod;
-        if(method && method!=HttpMethod.None && method!=httpMethod)
-        {
-            return RouteErrorMessage.serviceNotExist;
-        }
-
-        return srv;
+    private routeSpecificity(service:ExternalService)
+    {
+        return service.routeMap.filter(segment=>!segment.isParam).length;
     }
 }
 
