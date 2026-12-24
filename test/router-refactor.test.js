@@ -223,6 +223,17 @@ async function testDecoratorMetadataSupportsDefaultParameters() {
   assert.equal(response.response.data, 'hello guest');
 }
 
+async function testCompiledDecoratedParameters() {
+  createContext();
+  const {ParameterFixture} = require('../dist/test/fixtures/decorated-service');
+  Router.setInstance(new ParameterFixture());
+  const message = () => new MessageModel({data:{username:'alice',password:'secret'}});
+  const login = await Router.runExternal('parameter-fixture','login',message(),'/parameter-fixture/login','POST');
+  assert.deepEqual(login.response.data,{username:'alice',password:'secret'});
+  const mixed = await Router.runExternal('parameter-fixture','mixed',message(),'/parameter-fixture/mixed','POST');
+  assert.deepEqual(mixed.response.data,{username:'alice',secret:'secret'});
+}
+
 async function testInjectableRouteUsesItsOwnInstanceMethods() {
   createContext();
 
@@ -346,6 +357,7 @@ async function run() {
     ['Route registry still blocks duplicated external services with the same method', testDuplicateExternalServiceProtection],
     ['External routes may share a service and method when their paths do not overlap', testExternalRoutesCanShareServiceAndMethod],
     ['Decorator metadata supports default parameters without toString parsing', testDecoratorMetadataSupportsDefaultParameters],
+    ['Compiled decorated services resolve implicit and explicit input names', testCompiledDecoratedParameters],
     ['Injectable routes call ordinary methods on their own service instance', testInjectableRouteUsesItsOwnInstanceMethods],
     ['Injectable services resolve shared constructor dependencies', testInjectableServicesCanBeInjectedIntoOtherServices],
     ['OrigamiCore applies module config lifecycle before startup', testOrigamiCoreAppliesModuleConfigLifecycle],

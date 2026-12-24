@@ -9,9 +9,10 @@ import * as fs from "fs";
 import * as path from "path";
 import ts from "typescript";
 
-function getDecoratorSourcePath()
+function getDecoratorSourcePaths():string[]
 {
     let stack=(new Error().stack??'').split('\n');
+    const files:string[]=[];
     for(let line of stack)
     {
         let fileMatch=line.match(/\((.*):\d+:\d+\)/)??line.match(/at (.*):\d+:\d+/);
@@ -20,10 +21,10 @@ function getDecoratorSourcePath()
         if(!filePath || filePath.indexOf(__filename)>-1)continue;
         if(fs.existsSync(filePath))
         {
-            return filePath;
+            if (!files.includes(filePath)) files.push(filePath);
         }
     }
-    return null;
+    return files;
 }
 
 function getPropertyName(name:any)
@@ -38,8 +39,7 @@ function getPropertyName(name:any)
 
 function resolveMethodParamNames(className:string,methodName:string)
 {
-    let filePath=getDecoratorSourcePath();
-    if(!filePath)return [];
+    for (const filePath of getDecoratorSourcePaths()) {
     let sourceText=fs.readFileSync(filePath,'utf8');
     let scriptKind=path.extname(filePath).toLowerCase()=='.js'?ts.ScriptKind.JS:ts.ScriptKind.TS;
     let sourceFile=ts.createSourceFile(path.basename(filePath),sourceText,ts.ScriptTarget.Latest,true,scriptKind);
@@ -47,7 +47,7 @@ function resolveMethodParamNames(className:string,methodName:string)
 
     let visit=(node:ts.Node)=>{
         if(params.length)return;
-        if(ts.isClassDeclaration(node) && node.name?.text==className)
+        if((ts.isClassDeclaration(node) || ts.isClassExpression(node)) && node.name?.text==className)
         {
             for(let member of node.members)
             {
@@ -66,7 +66,9 @@ function resolveMethodParamNames(className:string,methodName:string)
         ts.forEachChild(node,visit);
     }
     visit(sourceFile);
-    return params;
+    if (params.length) return params;
+    }
+    return [];
 }
 
 
